@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NoQs Digital Live Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f9; }
+        .merchant-card { background: white; padding: 15px; margin: 10px 0; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+    </style>
+</head>
+<body>
+
+    <h1>NoQs Digital: Live Merchant Directory</h1>
+    <div id="loading">Connecting to backend...</div>
+    <div id="merchants-container"></div>
+
+    <script>
+        async function fetchMerchants() {
+            try {
+                const response = await fetch('http://localhost:3000/api/data');
+                const merchants = await response.json();
+                
+                document.getElementById('loading').style.display = 'none';
+                
+                const container = document.getElementById('merchants-container');
+                
+                if(merchants.length === 0) {
+                    container.innerHTML = "<p>Connected! But your merchants table is empty. Insert some rows!</p>";
+                    return;
+                }
+
+                merchants.forEach(merchant => {
+                    const card = document.createElement('div');
+                    card.className = 'merchant-card';
+                    card.innerHTML = `<h3>ID: ${merchant.id} — Name: ${merchant.name}</h3>`;
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                document.getElementById('loading').innerText = "Error connecting to backend server.";
+                console.error("Connection failed:", error);
+            }
+        }
+
+        fetchMerchants();
+    </script>
+</body>
+</html>
